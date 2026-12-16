@@ -53,8 +53,33 @@ class PaymentController extends ClinicResourceController
     protected function columns(): array
     {
         return [
-            ['label' => 'Patient', 'value' => fn (Payment $payment) => $payment->appointment->user->firstName.' '.$payment->appointment->user->lastName],
-            ['label' => 'Appointment', 'value' => fn (Payment $payment) => $payment->appointment->appointment_date.' · '.substr($payment->appointment->appointment_time, 0, 5)],
+
+        [
+            'label' => 'Patient',
+            'value' => function (Payment $payment) {
+                $user = $payment->appointment?->user;
+
+                if (! $user) {
+                    return 'N/A';
+                }
+
+                return trim(($user->firstName ?? '') . ' ' . ($user->lastName ?? '')) ?: 'N/A';
+            },
+        ],
+        [
+            'label' => 'Appointment',
+            'value' => function (Payment $payment) {
+                $appt = $payment->appointment;
+
+                if (! $appt) {
+                    return 'N/A';
+                }
+
+                $time = $appt->appointment_time ? substr((string) $appt->appointment_time, 0, 5) : '';
+
+                return trim(($appt->appointment_date ?? '') . ($time ? ' · ' . $time : ''));
+            },
+        ],
             ['label' => 'Amount', 'value' => fn (Payment $payment) => '₱'.number_format((float) $payment->amount, 2)],
             ['label' => 'Date', 'value' => fn (Payment $payment) => $payment->payment_date],
             ['label' => 'Method', 'value' => fn (Payment $payment) => $payment->payment_method],
